@@ -3,6 +3,7 @@
 // Adapter for the Vercel runtime. The local Artisan entry point stays unchanged.
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+header('X-Content-Type-Options: nosniff');
 
 $reply = static function (int $status, string $message): never {
     http_response_code($status);
@@ -11,6 +12,40 @@ $reply = static function (int $status, string $message): never {
     echo json_encode(['message' => $message]);
     exit;
 };
+
+if ($path === '/' && in_array($method, ['GET', 'HEAD'], true)) {
+    header('Content-Type: text/html; charset=UTF-8');
+    if ($method === 'GET') {
+        echo <<<'HTML'
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API de MercaGaming</title>
+<style>
+    body { font: 1rem/1.6 system-ui, sans-serif; background: #111827; color: #f9fafb; margin: 0; }
+    main { max-width: 42rem; margin: 8vh auto; padding: 1.5rem; }
+    h1 { line-height: 1.2; }
+    a { color: #93c5fd; }
+</style>
+<main>
+    <h1>API de MercaGaming</h1>
+    <p>Este es el backend de la tienda. Sus enlaces muestran datos en formato JSON.</p>
+    <ul>
+        <li><a href="/api/videojuegos">Ver videojuegos, precios y stock</a></li>
+        <li><a href="/api/categorias">Ver categorías</a></li>
+    </ul>
+    <p>Para registrar pedidos o modificar el catálogo se necesita una clave de prueba.</p>
+</main>
+</html>
+HTML;
+    }
+    exit;
+}
+
+if (!is_string($path) || ($path !== '/up' && !str_starts_with($path, '/api/'))) {
+    $reply(404, 'Ruta no disponible.');
+}
 
 $public = $method === 'GET' && is_string($path) &&
     preg_match('~^/(?:up|api/(?:categorias|videojuegos(?:/[0-9]+)?))/?$~D', $path);

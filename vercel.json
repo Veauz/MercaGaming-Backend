@@ -6,6 +6,6 @@
         }
     },
     "routes": [
-        { "src": "/(?:api(?:/.*)?|up)", "dest": "/api/index.php" }
+        { "src": "/(.*)", "dest": "/api/index.php" }
     ]
 }
