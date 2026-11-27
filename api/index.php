@@ -26,7 +26,8 @@ if (!$public) {
     }
 }
 
-$database = getenv('DB_URL') ?: getenv('DATABASE_URL') ?: getenv('POSTGRES_URL');
+$database = getenv('DB_URL') ?: getenv('DATABASE_URL_UNPOOLED') ?: getenv('POSTGRES_URL_NON_POOLING')
+    ?: getenv('DATABASE_URL') ?: getenv('POSTGRES_URL');
 $appKey = getenv('APP_KEY');
 if (!$database || !$appKey) {
     $reply(503, 'El despliegue todavía necesita configurar la base de datos y la clave de aplicación.');
@@ -56,5 +57,9 @@ foreach ([
 ] as $name => $value) {
     $_ENV[$name] = $_SERVER[$name] = $value;
 }
+
+// PHP executes the function under /api, while Laravel routes already include that prefix.
+$_SERVER['SCRIPT_NAME'] = $_SERVER['PHP_SELF'] = '/index.php';
+$_SERVER['SCRIPT_FILENAME'] = __DIR__.'/../public/index.php';
 
 require __DIR__.'/../public/index.php';
