@@ -26,8 +26,9 @@ if (!$public) {
     }
 }
 
-$database = getenv('DB_URL') ?: getenv('DATABASE_URL');
-if (!$database || !getenv('APP_KEY')) {
+$database = getenv('DB_URL') ?: getenv('DATABASE_URL') ?: getenv('POSTGRES_URL');
+$appKey = getenv('APP_KEY');
+if (!$database || !$appKey) {
     $reply(503, 'El despliegue todavía necesita configurar la base de datos y la clave de aplicación.');
 }
 
@@ -42,6 +43,7 @@ foreach (['framework/cache', 'framework/sessions', 'framework/views'] as $direct
 foreach ([
     'APP_ENV' => 'production',
     'APP_DEBUG' => 'false',
+    'APP_KEY' => $appKey,
     'DB_CONNECTION' => 'pgsql',
     'DB_URL' => $database,
     'DB_SSLMODE' => 'require',
